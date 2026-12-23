@@ -10,7 +10,7 @@ import org.example.ws.repository.GreetingRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.actuate.metrics.CounterService;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
@@ -33,10 +33,10 @@ public class GreetingServiceBean implements GreetingService {
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
     /**
-     * The <code>CounterService</code> captures metrics for Spring Actuator.
+     * The <code>MeterRegistry</code> captures metrics for Spring Actuator.
      */
     @Autowired
-    private CounterService counterService;
+    private MeterRegistry meterRegistry;
 
     /**
      * The Spring Data repository for Greeting entities.
@@ -48,7 +48,7 @@ public class GreetingServiceBean implements GreetingService {
     public Collection<Greeting> findAll() {
         logger.info("> findAll");
 
-        counterService.increment("method.invoked.greetingServiceBean.findAll");
+        meterRegistry.counter("method.invoked.greetingServiceBean.findAll").increment();
 
         Collection<Greeting> greetings = greetingRepository.findAll();
 
@@ -63,9 +63,9 @@ public class GreetingServiceBean implements GreetingService {
     public Greeting findOne(Long id) {
         logger.info("> findOne id:{}", id);
 
-        counterService.increment("method.invoked.greetingServiceBean.findOne");
+        meterRegistry.counter("method.invoked.greetingServiceBean.findOne").increment();
 
-        Greeting greeting = greetingRepository.findOne(id);
+        Greeting greeting = greetingRepository.findById(id).orElse(null);
 
         logger.info("< findOne id:{}", id);
         return greeting;
@@ -81,7 +81,7 @@ public class GreetingServiceBean implements GreetingService {
     public Greeting create(Greeting greeting) {
         logger.info("> create");
 
-        counterService.increment("method.invoked.greetingServiceBean.create");
+        meterRegistry.counter("method.invoked.greetingServiceBean.create").increment();
 
         // Ensure the entity object to be created does NOT exist in the
         // repository. Prevent the default behavior of save() which will update
@@ -110,7 +110,7 @@ public class GreetingServiceBean implements GreetingService {
     public Greeting update(Greeting greeting) {
         logger.info("> update id:{}", greeting.getId());
 
-        counterService.increment("method.invoked.greetingServiceBean.update");
+        meterRegistry.counter("method.invoked.greetingServiceBean.update").increment();
 
         // Ensure the entity object to be updated exists in the repository to
         // prevent the default behavior of save() which will persist a new
@@ -140,9 +140,9 @@ public class GreetingServiceBean implements GreetingService {
     public void delete(Long id) {
         logger.info("> delete id:{}", id);
 
-        counterService.increment("method.invoked.greetingServiceBean.delete");
+        meterRegistry.counter("method.invoked.greetingServiceBean.delete").increment();
 
-        greetingRepository.delete(id);
+        greetingRepository.deleteById(id);
 
         logger.info("< delete id:{}", id);
     }
