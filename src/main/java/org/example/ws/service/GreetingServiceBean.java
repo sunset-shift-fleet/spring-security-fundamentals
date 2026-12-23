@@ -33,7 +33,7 @@ public class GreetingServiceBean implements GreetingService {
     private Logger logger = LoggerFactory.getLogger(this.getClass());
 
     /**
-     * The <code>MeterRegistry</code> captures metrics for Spring Actuator.
+     * The <code>CounterService</code> captures metrics for Spring Actuator.
      */
     @Autowired
     private MeterRegistry meterRegistry;
